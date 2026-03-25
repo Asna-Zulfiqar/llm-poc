@@ -1,23 +1,3 @@
-"""
-Self-Rewrite Proof of Concept
-==============================
-Demonstrates an LLM reading its own code, proposing a change,
-and applying it via git commit — the core skill for the Upwork job.
-
-Setup:
-    pip install openai python-dotenv
-    Create a .env file with: OPENROUTER_API_KEY=your_key_here
-    Get a free key at: https://openrouter.ai/keys
-    Run: python self_rewrite_poc.py
-
-The script will:
-1. Read its own source code
-2. Ask the LLM to propose ONE small improvement (as a before/after block)
-3. Show you the proposed change
-4. Ask for your approval
-5. On approval: apply the change, git add, git commit
-"""
-
 import os
 import sys
 import subprocess
@@ -27,13 +7,11 @@ from openai import OpenAI
 
 load_dotenv()
 
-# ── Config ────────────────────────────────────────────────────────────────────
 API_KEY   = os.getenv("OPENROUTER_API_KEY")
 BASE_URL  = "https://openrouter.ai/api/v1"
 MODEL = "meta-llama/llama-3.1-8b-instruct"
 THIS_FILE = Path(__file__).resolve()
 
-# ── LLM client ────────────────────────────────────────────────────────────────
 client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
 
 
@@ -48,25 +26,25 @@ def propose_change(source_code: str) -> dict:
     Returns dict with keys: explanation, old_code, new_code
     """
     prompt = f"""You are a code improvement assistant. 
-I will show you a Python script. Propose ONE small, safe improvement.
-
-Rules:
-- Change only 1–3 lines
-- The change must be syntactically valid Python
-- Do NOT change the overall logic or imports dramatically
-- Return your response in EXACTLY this format (no extra text):
-
-EXPLANATION: <one sentence describing the change>
-OLD:
-<the exact lines to replace, copied verbatim>
-NEW:
-<the replacement lines>
-
-Here is the script:
----
-{source_code}
----
-"""
+        I will show you a Python script. Propose ONE small, safe improvement.
+        
+        Rules:
+        - Change only 1–3 lines
+        - The change must be syntactically valid Python
+        - Do NOT change the overall logic or imports dramatically
+        - Return your response in EXACTLY this format (no extra text):
+        
+        EXPLANATION: <one sentence describing the change>
+        OLD:
+        <the exact lines to replace, copied verbatim>
+        NEW:
+        <the replacement lines>
+        
+        Here is the script:
+        ---
+        {source_code}
+        ---
+    """
 
     response = client.chat.completions.create(
         model=MODEL,
@@ -166,7 +144,6 @@ def git_init_if_needed():
         print("[✓] Git repo initialised with initial commit.")
 
 
-# ── Main flow ─────────────────────────────────────────────────────────────────
 def main():
     if not API_KEY:
         print("[error] OPENROUTER_API_KEY not found. Create a .env file with your key.")
@@ -177,7 +154,6 @@ def main():
     print("----------------")
     print(f"Target file: {THIS_FILE.name}\n")
 
-    # Ensure we have a git repo to commit into
     git_init_if_needed()
 
     # Step 1: Read own code
