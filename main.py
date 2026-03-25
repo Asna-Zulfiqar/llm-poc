@@ -17,7 +17,7 @@ client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
 
 def read_own_code() -> str:
     """Step 1: Read this script's own source code."""
-    return THIS_FILE.read_text(encoding="utf-8")
+    return THIS_FILE.read_text()
 
 
 def propose_change(source_code: str) -> dict:
